@@ -1,13 +1,21 @@
 <?php
+    require_once("common/auth.php");
+    requireLogin();
+
     require_once("config/database.php");
     require_once("common/componente.php");
     $pdo = getPDO();
     $comp = Componente::getOne($pdo, $_GET["id"]);
 
+    if (!$comp || $comp->id_utente_pubblica != $_SESSION["id_utente"]) {
+        http_response_code(403);
+        die("Non hai i permessi per modificare questo componente."); // die è un alias di exit, sono uguali
+    }
+
     if ($_SERVER["REQUEST_METHOD"] == "POST")
     {
-        $id = $_POST["id_componente"];
-        $out = Componente::updateOne($pdo, $id, array($id, $_POST["sigla"], $_POST["tensione_op_v_min"], $_POST["tensione_op_v_max"], $_POST["corrente_max_ma"], $_POST["interfaccia"], $_POST["package"], $_POST["note"], $_POST["link_datasheet"], $_POST["id_produttore"], $_POST["id_utente_pubblica"]));
+        $id = $comp->id_componente;
+        $out = Componente::updateOne($pdo, $id, array($id, $_POST["sigla"], $_POST["tensione_op_v_min"], $_POST["tensione_op_v_max"], $_POST["corrente_max_ma"], $_POST["interfaccia"], $_POST["package"], $_POST["note"], $_POST["link_datasheet"], $_POST["id_produttore"], $_SESSION["id_utente"]));
         header("Location: index.php");
         exit;
     }
@@ -53,7 +61,6 @@
             note: <input type="text" name="note" required value="<?php echo $comp->note?>"><br>
             link_datasheet: <input type="text" name="link_datasheet" value="<?php echo $comp->link_datasheet?>"><br>
             id_produttore: <input type="text" name="id_produttore" required value="<?php echo $comp->id_produttore?>"><br>
-            id_utente_pubblica: <input type="text" name="id_utente_pubblica" required value="<?php echo $comp->id_utente_pubblica?>"><br>
             <button>Salva</button>
         </form>
     </div>

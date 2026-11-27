@@ -36,16 +36,11 @@ class Componente
 
     public static function getOne($pdo, $id_componente)
     {
-        $sql = "SELECT id_componente, sigla, tensione_op_v_min, tensione_op_v_max, corrente_max_ma, interfaccia, package, note, link_datasheet, id_produttore, id_utente_pubblica FROM componenti WHERE id_componente = $id_componente";
+        $sql = "SELECT id_componente, sigla, tensione_op_v_min, tensione_op_v_max, corrente_max_ma, interfaccia, package, note, link_datasheet, id_produttore, id_utente_pubblica FROM componenti WHERE id_componente = :id_componente";
 
-        $query = $pdo->query($sql);
-        //$c = $query->fetchAll(PDO::FETCH_OBJ)[0]; //nota che ogni fetch consuma i risultati della query
-
-        //$comp = new Componente($c->id_componente, $c->sigla, $c->tensione_op_v_min, $c->tensione_op_v_max, $c->corrente_max_ma, $c->interfaccia,$c->package, $c->note, $c->link_datasheet, $c->id_produttore, $c->id_utente_pubblica);
-
-        //$comp = $query->fetchAll(PDO::FETCH_CLASS, Componente::class)[0];
-
-        $comp = $query->fetchObject(Componente::class);
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([":id_componente" => $id_componente]);
+        $comp = $stmt->fetchObject(Componente::class);
         return $comp;
     }
 

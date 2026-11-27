@@ -1,4 +1,7 @@
 <?php
+    require_once("common/auth.php");
+    requireLogin();
+
     require_once("config/database.php");
     require_once("common/componente.php");
 
@@ -20,7 +23,7 @@
             nullSeVuoto($_POST["note"]),
             nullSeVuoto($_POST["link_datasheet"]),
             nullSeVuoto($_POST["id_produttore"]),
-            nullSeVuoto($_POST["id_utente_pubblica"]),
+            $_SESSION["id_utente"],
         ));
 
         header("Location: index.php");
@@ -56,7 +59,6 @@
             <textarea name="note" placeholder="Note..."></textarea><br>
             link_datasheet: <input type="text" name="link_datasheet"><br>
             id_produttore: <input type="number" name="id_produttore" min="1" step="1"><br>
-            id_utente_pubblica: <input type="number" name="id_utente_pubblica" min="1" step="1"><br>
             <button onclick="">Invia</button>
         </form>
     </div>

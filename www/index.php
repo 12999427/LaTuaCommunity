@@ -1,8 +1,16 @@
 <?php
+    session_start();
     require_once("config/database.php");
     require_once("common/componente.php");
+    require_once("common/utente.php");
     $pdo = getPDO();
     $componenti = Componente::getAll($pdo);
+    $utenti = Utente::getAll($pdo);
+
+    $utentiMappa = [];
+    foreach ($utenti as $u) {
+        $utentiMappa[$u->id_utente] = $u;
+    }
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -65,9 +73,11 @@
                 <th>link_datasheet</th>
                 <th>id_produttore</th>
                 <th>id_utente_pubblica</th>
+                <th>nome_utente_pubblica</th>
             </tr>
             <?php
                 foreach ($componenti as $c) {
+                    $nome_utente_pubblica = $utentiMappa[$c->id_utente_pubblica]->username;
                     echo
                     "<tr>
                     <td>$c->id_componente</td>
@@ -81,6 +91,10 @@
                     <td>$c->link_datasheet</td>
                     <td>$c->id_produttore</td>
                     <td>$c->id_utente_pubblica</td>
+                    <td>$nome_utente_pubblica</td>
+                    ";
+                    if (isset($_SESSION["id_utente"]) && $_SESSION["id_utente"] == $c->id_utente_pubblica)
+                    echo "
                     <td>
                         <a href='modifica.php?id=$c->id_componente'>Modifica page</a>
                     </td>
@@ -96,9 +110,10 @@
                         <input type='hidden' name='id_componente' value='$c->id_componente'>
                         <button type='submit'>Elimina</button>
                         </form>
-                    </td>
-                    </tr>"
+                    </td>"
                     ;
+                    echo "
+                    </tr>";
                 }
             
                 /*
