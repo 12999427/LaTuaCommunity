@@ -1,9 +1,9 @@
 <?php
 class Utente
 {
-    public static function getAll($pdo) : array
+    public static function getAll(PDO $pdo) : array
     {
-        $sql = "SELECT id_utente, username, email, password, livello_esperienza FROM utenti";
+        $sql = "SELECT id_utente, username, email, livello_esperienza FROM utenti";
 
         $query = $pdo->query($sql);
 
@@ -11,6 +11,36 @@ class Utente
         $utenti = $query->fetchAll(PDO::FETCH_CLASS, Utente::class);
 
         return $utenti;
+    }
+
+    public static function getByIds(PDO $pdo, array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+        if (count($ids) == 0) {
+            return [];
+        }
+
+        $placeholders = "";
+        for ($i = 0; $i < count($ids); $i++) {
+            if ($i > 0) {
+                $placeholders .= ",";
+            }
+            $placeholders .= "?";
+        }
+
+        $sql = "SELECT id_utente, username, email, livello_esperienza
+                FROM utenti
+                WHERE id_utente IN ($placeholders)";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($ids);
+        $utenti = $stmt->fetchAll(PDO::FETCH_CLASS, Utente::class);
+
+        $mappa = [];
+        foreach ($utenti as $u) {
+            $mappa[$u->id_utente] = $u;
+        }
+        return $mappa;
     }
 
     public static function getById(PDO $pdo, int $id_utente): ?Utente
@@ -45,10 +75,10 @@ class Utente
 
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                ":username"=> $values[1],
-                ":email"=> $values[2],
-                ":password"=> $values[3],
-                ":livello_esperienza"=> $values[4],
+                ":username"=> $values[0],
+                ":email"=> $values[1],
+                ":password"=> $values[2],
+                ":livello_esperienza"=> $values[3],
             ]);
             return $pdo->lastInsertId();
         } catch(PDOException $e) {

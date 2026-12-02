@@ -6,12 +6,12 @@
 
     if ($_SERVER["REQUEST_METHOD"] == "POST"){
         $pdo = getPDO();
-        $email = trim($_POST["email"]) ?? "";
+        $email = trim($_POST["email"] ?? "");
         $password = $_POST["password"] ?? "";
         $password2 = $_POST["password2"] ?? "";
-        $username = trim($_POST["username"]) ?? "";
+        $username = trim($_POST["username"] ?? "");
         $livello_esperienza = ($_POST["livello_esperienza"]) ?? "";
-        if ($email == "" || $password == "" || $livello_esperienza == "") {
+        if ($username == "" || $email == "" || $password == "" || $livello_esperienza == "") {
             $errore = "valori nulli non accettati";
         }
         elseif (strlen(trim($password)) < 8) {
@@ -23,7 +23,7 @@
         }
         else {
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            if (!is_numeric(Utente::insertOne($pdo, array(null, $username, $email, $hash, $livello_esperienza))))
+            if (!is_numeric(Utente::insertOne($pdo, array($username, $email, $hash, $livello_esperienza))))
             {
                 $errore = "username o email già in uso o errore del db";
             }
@@ -40,10 +40,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LaTuaCommunityPeruzzi - Registrati</title>
-    <style>
-
-    </style>
-    <script src="script.js"></script>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <?php

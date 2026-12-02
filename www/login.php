@@ -40,17 +40,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaTuaCommunityPeruzzi - Registrati</title>
-    <style>
-
-    </style>
-    <script src="script.js"></script>
+    <title>LaTuaCommunityPeruzzi - Login</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <?php
     require_once("common/header.php");
     ?>
-    <h1>LaTuaCommunityPeruzzi - Registrati</h1>
+    <h1>LaTuaCommunityPeruzzi - Login</h1>
     <br>
     <form action="" method="POST">
         Username: <input type="text" id="username" name="username">

@@ -8,30 +8,9 @@ class Componente
         $query = $pdo->query($sql);
 
         // Recupera i componenti come oggetti.
-        $componenti = $query->fetchAll(PDO::FETCH_OBJ);
+        $componenti = $query->fetchAll(PDO::FETCH_CLASS, Componente::class);
 
-        $componenti_array = array();
-        if (count($componenti) === 0) {
-            return $componenti_array;
-        }
-        
-        foreach ($componenti as $componente) {
-            $componenti_array[$componente->id_componente] = new Componente(
-                $componente->id_componente,
-                $componente->sigla,
-                $componente->tensione_op_v_min,
-                $componente->tensione_op_v_max,
-                $componente->corrente_max_ma,
-                $componente->interfaccia,
-                $componente->package,
-                $componente->note,
-                $componente->link_datasheet,
-                $componente->id_produttore,
-                $componente->id_utente_pubblica
-            );
-        }
-
-        return $componenti_array;
+        return $componenti;
     }
 
     public static function getOne($pdo, $id_componente)
@@ -76,16 +55,16 @@ class Componente
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 ":id_componente" => $id_componente,
-                ":sigla" => $values['sigla'] ?? $values[1] ?? null,
-                ":tensione_op_v_min" => $values['tensione_op_v_min'] ?? $values[2] ?? null,
-                ":tensione_op_v_max" => $values['tensione_op_v_max'] ?? $values[3] ?? null,
-                ":corrente_max_ma" => $values['corrente_max_ma'] ?? $values[4] ?? null,
-                ":interfaccia" => $values['interfaccia'] ?? $values[5] ?? null,
-                ":package" => $values['package'] ?? $values[6] ?? null,
-                ":note" => $values['note'] ?? $values[7] ?? null,
-                ":link_datasheet" => $values['link_datasheet'] ?? $values[8] ?? null,
-                ":id_produttore" => $values["id_produttore"] ?? $values[9] ?? null,
-                "id_utente_pubblica" => $values["id_utente_pubblica"] ?? $values[10] ?? null
+                ":sigla" => $values['sigla'] ?? $values[0] ?? null,
+                ":tensione_op_v_min" => $values['tensione_op_v_min'] ?? $values[1] ?? null,
+                ":tensione_op_v_max" => $values['tensione_op_v_max'] ?? $values[2] ?? null,
+                ":corrente_max_ma" => $values['corrente_max_ma'] ?? $values[3] ?? null,
+                ":interfaccia" => $values['interfaccia'] ?? $values[4] ?? null,
+                ":package" => $values['package'] ?? $values[5] ?? null,
+                ":note" => $values['note'] ?? $values[6] ?? null,
+                ":link_datasheet" => $values['link_datasheet'] ?? $values[7] ?? null,
+                ":id_produttore" => $values["id_produttore"] ?? $values[8] ?? null,
+                ":id_utente_pubblica" => $values["id_utente_pubblica"] ?? $values[9] ?? null
             ]);
             return "Ok - $stmt->rowCount() righe modificate";
         } catch(PDOException $e) {
@@ -97,20 +76,20 @@ class Componente
     {
         try {
             $sql = "INSERT INTO componenti (sigla, tensione_op_v_min, tensione_op_v_max, corrente_max_ma, interfaccia, package, note, link_datasheet, id_produttore, id_utente_pubblica)
-            VALUES (:sigla, :tensione_op_v_min, :tensione_op_v_max, :corrente_max_max, :interfaccia, :package, :note, :link_datasheet, :id_produttore, :id_utente_pubblica)";
+            VALUES (:sigla, :tensione_op_v_min, :tensione_op_v_max, :corrente_max_ma, :interfaccia, :package, :note, :link_datasheet, :id_produttore, :id_utente_pubblica)";
 
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
-                ":sigla"=> $values[1],
-                ":tensione_op_v_min"=> $values[2],
-                ":tensione_op_v_max"=> $values[3],
-                ":corrente_max_max"=> $values[4],
-                ":interfaccia"=> $values[5],
-                ":package"=> $values[6],
-                ":note"=> $values[7],
-                ":link_datasheet"=> $values[8],
-                ":id_produttore"=> $values[9],
-                ":id_utente_pubblica"=> $values[10]
+                ":sigla"=> $values[0],
+                ":tensione_op_v_min"=> $values[1],
+                ":tensione_op_v_max"=> $values[2],
+                ":corrente_max_ma"=> $values[3],
+                ":interfaccia"=> $values[4],
+                ":package"=> $values[5],
+                ":note"=> $values[6],
+                ":link_datasheet"=> $values[7],
+                ":id_produttore"=> $values[8],
+                ":id_utente_pubblica"=> $values[9]
             ]);
             return $pdo->lastInsertId();
         } catch(PDOException $e) {
@@ -130,31 +109,5 @@ class Componente
     public ?int $id_produttore = null; // anche qui perchè necessario per quando fa fetchObject
     public ?int $id_utente_pubblica = null; // anche qui perchè necessario per quando fa fetchObject
 
-    //in sta shit non puoi overloadare il costruttore
-    function __construct($id_componente_ = null,
-    $sigla_ = null,
-    $tensione_op_v_min_ = null,
-    $tensione_op_v_max_ = null,
-    $corrente_max_ma_ = null,
-    $interfaccia_ = null,
-    $package_ = null,
-    $note_ = null,
-    $link_datasheet_ = null,
-    $id_produttore_ = null,
-    $id_utente_pubblica_ = null
-    ) 
-    {
-    if ($id_componente_ !== null) $this->id_componente = $id_componente_;
-    if ($sigla_ !== null) $this->sigla = $sigla_;
-    if ($tensione_op_v_min_ !== null) $this->tensione_op_v_min = $tensione_op_v_min_;
-    if ($tensione_op_v_max_ !== null) $this->tensione_op_v_max = $tensione_op_v_max_;
-    if ($corrente_max_ma_ !== null) $this->corrente_max_ma = $corrente_max_ma_;
-    if ($interfaccia_ !== null) $this->interfaccia = $interfaccia_;
-    if ($package_ !== null) $this->package = $package_;
-    if ($note_ !== null) $this->note = $note_;
-    if ($link_datasheet_ !== null) $this->link_datasheet = $link_datasheet_;
-    if ($id_produttore_ !== null) $this->id_produttore = $id_produttore_;
-    if ($id_utente_pubblica_ !== null) $this->id_utente_pubblica = $id_utente_pubblica_;
-    }
-
+    //in php non puoi overloadare il costruttore
 }

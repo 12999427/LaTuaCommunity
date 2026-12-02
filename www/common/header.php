@@ -1,10 +1,5 @@
 <nav>
-    <style>
-        .nav-div {
-            display: flex;
-            gap: 20px;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
     <header style="display: flex; justify-content: space-between;">
         <div class="nav-div">
             <a href="index.php">Home Page</a>

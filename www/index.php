@@ -5,12 +5,12 @@
     require_once("common/utente.php");
     $pdo = getPDO();
     $componenti = Componente::getAll($pdo);
-    $utenti = Utente::getAll($pdo);
 
-    $utentiMappa = [];
-    foreach ($utenti as $u) {
-        $utentiMappa[$u->id_utente] = $u;
+    $idsUtenti = [];
+    foreach ($componenti as $c) {
+        $idsUtenti[] = $c->id_utente_pubblica;
     }
+    $utentiMappa = Utente::getByIds($pdo, $idsUtenti);
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -18,22 +18,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LaTuaCommunityPeruzzi - Visualizzazione database</title>
-    <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            border: 1px solid #ccc;
-            padding: 8px;
-            text-align: left;
-            word-break: break-word;
-        }
-        th {
-            background-color: #f2f2f2;
-        }
-    </style>
-    <script src="script.js"></script>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <?php
@@ -75,49 +60,38 @@
                 <th>id_utente_pubblica</th>
                 <th>nome_utente_pubblica</th>
             </tr>
-            <?php
-                foreach ($componenti as $c) {
-                    $nome_utente_pubblica = $utentiMappa[$c->id_utente_pubblica]->username;
-                    echo
-                    "<tr>
-                    <td>$c->id_componente</td>
-                    <td>$c->sigla</td>
-                    <td>$c->tensione_op_v_min</td>
-                    <td>$c->tensione_op_v_max</td>
-                    <td>$c->corrente_max_ma</td>
-                    <td>$c->interfaccia</td>
-                    <td>$c->package</td>
-                    <td>$c->note</td>
-                    <td>$c->link_datasheet</td>
-                    <td>$c->id_produttore</td>
-                    <td>$c->id_utente_pubblica</td>
-                    <td>$nome_utente_pubblica</td>
-                    ";
-                    if (isset($_SESSION["id_utente"]) && $_SESSION["id_utente"] == $c->id_utente_pubblica)
-                    echo "
-                    <td>
-                        <a href='modifica.php?id=$c->id_componente'>Modifica page</a>
-                    </td>
-                    <td>
-                        <button onclick='modificaRapida($c->id_componente)'>Modifica</button>
-                    </td>
-                    <td>
-                        <!-- il onlcick serve per poterlo annullare -->
-                        <a href='elimina.php?id=$c->id_componente' onclick='return confirm(`Sei sicuro di voler eliminare questo componente?`);'>Elimina page</a>
-                    </td>
-                    <td>
-                        <form method='POST' action='elimina.php' onsubmit='return confirm(`Sei sicuro di voler eliminare?`);' style='display:inline;'>
-                        <input type='hidden' name='id_componente' value='$c->id_componente'>
-                        <button type='submit'>Elimina</button>
-                        </form>
-                    </td>"
-                    ;
-                    echo "
-                    </tr>";
-                }
+            <?php foreach ($componenti as $c): ?>
+                <?php $nome_utente_pubblica = $utentiMappa[$c->id_utente_pubblica]->username ?? 'Sconosciuto'; ?>
+                <tr>
+                    <td><?= htmlspecialchars($c->id_componente) ?></td> <!-- htmlspecialchars accetta sia stringhe che numeri -->
+                    <td><?= htmlspecialchars($c->sigla ?? '') ?></td>
+                    <td><?= htmlspecialchars(($c->tensione_op_v_min ?? '')) ?></td>
+                    <td><?= htmlspecialchars($c->tensione_op_v_max ?? "") ?></td>
+                    <td><?= htmlspecialchars($c->corrente_max_ma ?? "")?></td>
+                    <td><?= htmlspecialchars($c->interfaccia ?? "") ?></td>
+                    <td><?= htmlspecialchars($c->package ?? "")?></td>
+                    <td><?= htmlspecialchars($c->note)?></td>
+                    <td><?= htmlspecialchars($c->link_datasheet ?? "")?></td>
+                    <td><?= htmlspecialchars($c->id_produttore)?></td>
+                    <td><?= htmlspecialchars($c->id_utente_pubblica)?></td>
+                    <td><?= htmlspecialchars($nome_utente_pubblica) ?></td>
+
+                    <?php if (isset($_SESSION["id_utente"]) && $_SESSION["id_utente"] == $c->id_utente_pubblica): ?>
+                        <td><a href="modifica.php?id=<?= (int)$c->id_componente ?>">Modifica</a></td>
+                        <td>
+                            <form method="POST" action="elimina.php" onsubmit="return confirm('Sei sicuro di voler eliminare?');" style="display:inline;">
+                                <input type="hidden" name="id_componente" value="<?= (int)$c->id_componente ?>">
+                                <button type="submit">Elimina</button>
+                            </form>
+                        </td>
+                    <?php endif; ?>
+                </tr>
+            <?php endforeach; ?>
             
+
+                <!-- 
                 /*
-                ALTERNATIVA:
+                Alternativa:
 
                 • Apri un ciclo:
                     <?php foreach ($componenti as $c): ?>
@@ -131,7 +105,36 @@
                     <?php endforeach; ?>
 
                 */
-            ?>
+
+                /*
+
+                come avevo fatto prima
+
+                foreach ($componenti as $c) {
+                    $nome_utente_pubblica = $utentiMappa[$c->id_utente_pubblica]->username;
+                    echo
+                    "<tr>
+                    <td>htmlspecialchars($c->id_componente)</td>
+                    <td>htmlspecialchars($c->sigla)</td>
+                    <td>htmlspecialchars($c->tensione_op_v_min)</td>
+                    <td>htmlspecialchars($c->tensione_op_v_max)</td>
+                    <td>htmlspecialchars($c->corrente_max_ma)</td>
+                    <td>htmlspecialchars($c->interfaccia)</td>
+                    <td>htmlspecialchars($c->package)</td>
+                    <td>htmlspecialchars($c->note)</td>
+                    <td>htmlspecialchars($c->link_datasheet)</td>
+                    <td>htmlspecialchars($c->id_produttore)</td>
+                    <td>htmlspecialchars($c->id_utente_pubblica)</td>
+                    <td>htmlspecialchars($nome_utente_pubblica)</td>
+                    ";
+                    if (isset($_SESSION["id_utente"]) && $_SESSION["id_utente"] == $c->id_utente_pubblica)
+                    echo "
+                    <td>
+                        <a href='modifica.php?id=$c->id_componente'>Modifica page</a>
+                    </td>
+
+                */
+            -->
 
         </table>
     </div>
