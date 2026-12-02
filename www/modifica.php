@@ -70,7 +70,7 @@
             corrente_max_ma: <input type="text" name="corrente_max_ma" value="<?php echo htmlspecialchars($comp->corrente_max_ma ?? "") ?>"><br>
             interfaccia: <input type="text" name="interfaccia" value="<?php echo htmlspecialchars($comp->interfaccia ?? "") ?>"><br>
             package: <input type="text" name="package" value="<?php echo htmlspecialchars($comp->package ?? "") ?>"><br>
-            <textarea name="note" placeholder="Note..."><?php echo htmlspecialchars($comp->note) ?>"></textarea><br>
+            <textarea name="note" placeholder="Note..."><?php echo htmlspecialchars($comp->note) ?></textarea><br>
             link_datasheet: <input type="text" name="link_datasheet" value="<?php echo htmlspecialchars($comp->link_datasheet ?? "") ?>"><br>
             produttore:
             <select name="id_produttore" required>
