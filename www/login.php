@@ -15,7 +15,7 @@
         $pdo = getPDO();
         if (trim($_POST["username"]) != "" && trim($_POST["password"]) != "")
         {
-            $u = Utente::getByUsername($pdo, $_POST["username"]);
+            $u = Utente::getByUsername($pdo, trim($_POST["username"]));
             if ($u != null && password_verify($_POST["password"], $u->password))
             {
                 session_regenerate_id(true);

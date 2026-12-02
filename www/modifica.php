@@ -30,6 +30,20 @@
 
     if ($_SERVER["REQUEST_METHOD"] == "POST")
     {
+        $vMin = nullSeVuoto($_POST["tensione_op_v_min"] ?? null);
+        $vMax = nullSeVuoto($_POST["tensione_op_v_max"] ?? null);
+        $iMax = nullSeVuoto($_POST["corrente_max_ma"] ?? null);
+
+        if (($vMin !== null && !is_numeric($vMin)) ||
+        ($vMax !== null && !is_numeric($vMax)) ||
+        ($iMax !== null && filter_var($iMax, FILTER_VALIDATE_INT) === false)) {
+            die("I valori di tensione e corrente devono essere numerici.");
+        }
+
+        //filter_var() accetta anche stringhe numeriche, verifica che rappresentino un intero valido e lo restituisce
+        // già convertito in int, oppure restituisce false se non lo sono
+
+
         $id = $comp->id_componente;
         $out = Componente::updateOne($pdo, $id, array(
             nullSeVuoto($_POST["sigla"]),
@@ -65,9 +79,9 @@
             <form action="" method="POST">
             id_componente: <input type="text" name="id_componente" required readonly value="<?php echo htmlspecialchars($comp->id_componente) ?>"><br>
             sigla: <input type="text" name="sigla" required value="<?php echo htmlspecialchars($comp->sigla) ?>"><br>
-            tensione_op_v_min: <input type="text" name="tensione_op_v_min" value="<?php echo htmlspecialchars($comp->tensione_op_v_min ?? "") ?>"><br>
-            tensione_op_v_max: <input type="text" name="tensione_op_v_max" value="<?php echo htmlspecialchars($comp->tensione_op_v_max ?? "") ?>"><br>
-            corrente_max_ma: <input type="text" name="corrente_max_ma" value="<?php echo htmlspecialchars($comp->corrente_max_ma ?? "") ?>"><br>
+            tensione_op_v_min: <input type="number" name="tensione_op_v_min" min="0" step="0.01" value="<?= htmlspecialchars($comp->tensione_op_v_min ?? '') ?>"><br>
+            tensione_op_v_max: <input type="number" name="tensione_op_v_max" min="0" step="0.01" value="<?= htmlspecialchars($comp->tensione_op_v_max ?? '') ?>"><br>
+            corrente_max_ma: <input type="number" name="corrente_max_ma" min="0" step="1" value="<?= htmlspecialchars($comp->corrente_max_ma ?? '') ?>"><br>
             interfaccia: <input type="text" name="interfaccia" value="<?php echo htmlspecialchars($comp->interfaccia ?? "") ?>"><br>
             package: <input type="text" name="package" value="<?php echo htmlspecialchars($comp->package ?? "") ?>"><br>
             <textarea name="note" placeholder="Note..."><?php echo htmlspecialchars($comp->note) ?></textarea><br>

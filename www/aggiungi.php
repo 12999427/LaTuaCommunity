@@ -15,6 +15,16 @@
 
     if ($_SERVER["REQUEST_METHOD"] == "POST")
     {
+        $vMin = nullSeVuoto($_POST["tensione_op_v_min"] ?? null);
+        $vMax = nullSeVuoto($_POST["tensione_op_v_max"] ?? null);
+        $iMax = nullSeVuoto($_POST["corrente_max_ma"] ?? null);
+
+        if (($vMin !== null && !is_numeric($vMin)) ||
+        ($vMax !== null && !is_numeric($vMax)) ||
+        ($iMax !== null && filter_var($iMax, FILTER_VALIDATE_INT) === false)) {
+            die("I valori di tensione e corrente devono essere numerici.");
+        }
+
         Componente::insertOne($pdo, array(
             nullSeVuoto($_POST["sigla"]),
             nullSeVuoto($_POST["tensione_op_v_min"]),

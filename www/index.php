@@ -41,10 +41,9 @@
                 <col style="width: 3%">
                 <col style="width: 3%">
 
-                <col style="width: 4%">
-                <col style="width: 4%">
-                <col style="width: 4%">
-                <col style="width: 4%">
+                <col style="width: 5%">
+                <col style="width: 5%">
+                <col style="width: 5%">
             </colgroup>
               <tr>
                 <th>id_componente</th>
