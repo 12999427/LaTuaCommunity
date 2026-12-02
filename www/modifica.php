@@ -75,8 +75,8 @@
             produttore:
             <select name="id_produttore" required>
                 <?php foreach ($produttori as $p): ?>
-                    <option value="<?= (int)$p->id_produttore ?>" <?= ($p->id_produttore == $comp->id_produttore) ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($p->nome ?? '') ?>
+                    <option value="<?= $p->id_produttore ?>" <?= ($p->id_produttore == $comp->id_produttore) ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($p->nome) ?>
                     </option>
                 <?php endforeach; ?>
             </select><br>

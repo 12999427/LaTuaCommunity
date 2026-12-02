@@ -61,7 +61,7 @@
                 <th>nome_utente_pubblica</th>
             </tr>
             <?php foreach ($componenti as $c): ?>
-                <?php $nome_utente_pubblica = $utentiMappa[$c->id_utente_pubblica]->username ?? 'Sconosciuto'; ?>
+                <?php $nome_utente_pubblica = $utentiMappa[$c->id_utente_pubblica]->username; ?>
                 <tr>
                     <td><?= htmlspecialchars($c->id_componente) ?></td> <!-- htmlspecialchars accetta sia stringhe che numeri -->
                     <td><?= htmlspecialchars($c->sigla ?? '') ?></td>
@@ -77,10 +77,10 @@
                     <td><?= htmlspecialchars($nome_utente_pubblica) ?></td>
 
                     <?php if (isset($_SESSION["id_utente"]) && $_SESSION["id_utente"] == $c->id_utente_pubblica): ?>
-                        <td><a href="modifica.php?id=<?= (int)$c->id_componente ?>">Modifica</a></td>
-                        <td>
-                            <form method="POST" action="elimina.php" onsubmit="return confirm('Sei sicuro di voler eliminare?');" style="display:inline;">
-                                <input type="hidden" name="id_componente" value="<?= (int)$c->id_componente ?>">
+                        <td><a href="modifica.php?id=<?= $c->id_componente ?>">Modifica</a></td>
+                        <td> <!-- sarebbe da fare un htmlspecialchars sull'id componente nel caso esso non fosse un int ma fosse una stringa con caratteri speciali, ma possiamo stabilire che non è il caso e che esso è sempre un int -->
+                            <form method="POST" action="elimina.php" onsubmit="return confirm('Sei sicuro di voler eliminare?'); //se la funzioni nel onsubmit non ritorna vero, l'invio viene bloccato" style="display:inline;">
+                                <input type="hidden" name="id_componente" value="<?= $c->id_componente ?>">
                                 <button type="submit">Elimina</button>
                             </form>
                         </td>

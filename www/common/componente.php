@@ -7,7 +7,6 @@ class Componente
 
         $query = $pdo->query($sql);
 
-        // Recupera i componenti come oggetti.
         $componenti = $query->fetchAll(PDO::FETCH_CLASS, Componente::class);
 
         return $componenti;
@@ -25,18 +24,7 @@ class Componente
 
     public static function updateOne($pdo, $id_componente, $values)
     {
-        /*
-            // 2. Preparazione della query SQL (Usa la clausola WHERE!)
-            $sql = "UPDATE utenti SET nome = :nome, email = :email WHERE id = :id";
-            $stmt = $conn->prepare($sql);
 
-            // 3. Associazione dei parametri ed esecuzione
-            $stmt->execute([
-                ':nome'  => $nuovo_nome,
-                ':email' => $nuova_email,
-                ':id'    => $id_utente
-            ]);
-        */
         try {
             $sql = "UPDATE componenti SET
             id_componente = :id_componente,

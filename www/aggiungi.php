@@ -60,7 +60,7 @@
             produttore:
             <select name="id_produttore" required>
                 <?php foreach ($produttori as $p): ?>
-                    <option value="<?= (int)$p->id_produttore ?>"><?= htmlspecialchars($p->nome ?? '') ?></option>
+                    <option value="<?= $p->id_produttore ?>"><?= htmlspecialchars($p->nome) ?></option>
                 <?php endforeach; ?>
             </select><br>
             <button>Invia</button>

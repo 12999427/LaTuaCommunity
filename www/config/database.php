@@ -1,4 +1,5 @@
 <?php
+// PHP Data Objects
 function getPDO($dbname = "community_elettronica")
 {
     try

@@ -7,7 +7,6 @@ class Utente
 
         $query = $pdo->query($sql);
 
-        // Recupera gli utenti come oggetti.
         $utenti = $query->fetchAll(PDO::FETCH_CLASS, Utente::class);
 
         return $utenti;
@@ -52,7 +51,7 @@ class Utente
         $stmt->execute([":id_utente" => $id_utente]);
 
         $utente = $stmt->fetchObject(self::class);
-        return $utente ?: null;
+        return $utente;
     }
 
     public static function getByUsername(PDO $pdo, string $username): ?Utente
@@ -64,7 +63,7 @@ class Utente
         $stmt->execute([":username" => $username]);
 
         $utente = $stmt->fetchObject(self::class);
-        return $utente ?: null;
+        return $utente;
     }
 
     public static function insertOne($pdo, $values)
