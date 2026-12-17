@@ -5,6 +5,18 @@ When you're ready, start your application by running:
 
 Your application will be available at http://localhost:8081.
 
+### Aggiornare un database esistente al Modulo 9
+
+Con un volume MySQL nuovo, Docker esegue automaticamente `sql/voti.sql` dopo `sql/init.sql`.
+Se il volume contiene già utenti e componenti, avvia MySQL e applica la migrazione dalla cartella del progetto.
+
+```sh
+docker compose up -d --wait db
+docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' < sql/voti.sql
+```
+
+Il comando si può ripetere e conserva gli utenti, i componenti e i voti già presenti.
+
 ### PHP extensions
 If your application requires specific PHP extensions to run, they will need to be added to the Dockerfile. Follow the instructions and example in the Dockerfile to add them.
 

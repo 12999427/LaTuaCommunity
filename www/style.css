@@ -90,3 +90,25 @@ table form {
     border: none;
     max-width: none;
 }
+
+.voti {
+    display: grid;
+    gap: 4px;
+}
+
+.voti button {
+    padding: 5px 6px;
+    border: 1px solid #0066cc;
+    background-color: white;
+    color: #004c99;
+}
+
+.voti button:hover {
+    background-color: #e7f2ff;
+}
+
+.voti button[aria-pressed="true"] {
+    background-color: #004c99;
+    color: white;
+    font-weight: bold;
+}
