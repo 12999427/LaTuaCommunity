@@ -1,0 +1,86 @@
+================================================================================
+APPUNTI PER L'INTERROGAZIONE
+================================================================================
+
+1) $var == null vs $var === null
+- $var == null (confronto debole): fa conversione automatica dei tipi (type juggling).
+  Risulta TRUE anche per 0, 0.0, "" (stringa vuota), false e [].
+- $var === null (confronto stretto): confronta sia valore che tipo.
+  Risulta TRUE SOLO se $var è davvero null (equivalente a is_null($var)).
+- Regola pratica: usare sempre === / !== per controllare null o false, così non si confonde null con 0 o "".
+
+2) Il problema N+1 Query e la soluzione (Batch Loading / getByIds)
+- Problema: se in index.php carico N componenti con 1 query (Componente::getAll) e poi dentro il foreach chiamo Utente::getById($pdo, $c->id_utente_pubblica) per ogni riga, eseguo 1 + N query al database (es. 101 query per 100 componenti), rallentando molto il sito.
+- Soluzione alternativa 1 (JOIN SQL): 1 sola query con JOIN, ma mescola le colonne di due tabelle diverse e accoppia la classe Componente a Utente.
+- Soluzione alternativa 2 (Utente::getAll): 2 query totali, ma carica TUTTI gli utenti del DB in RAM (poco scalabile se gli utenti sono tanti).
+- Soluzione adottata (Utente::getByIds):
+  1. Carico i componenti (1 query).
+  2. Raccolgo in un array solo gli id_utente_pubblica presenti (rimuovendo duplicati e vuoti).
+  3. Faccio 1 sola query con "WHERE id_utente IN (?, ?, ...)" e costruisco una mappa [id_utente => Utente].
+  Risultato: sempre e solo 2 query fisse, classi Componente e Utente separate e pulite, e massima scalabilità.
+
+3) <button> dentro un <form>: type="submit" vs type="button"
+- Senza attributo type, un <button> dentro un <form> è di default type="submit" (invia il form).
+- Se si vuole un bottone dentro un <form> che NON invii il form (es. solo per eseguire JavaScript), bisogna scrivere esplicitamente type="button".
+
+4) session_start() avvia una nuova sezione o riprende quella esistente:
+Controlla se il browser dell'utente ha inviato un cookie chiamato PHPSESSID (che contiene un codice univoco, es. a8f92b1c...).
+Se il cookie non esiste, genera un nuovo ID univoco, crea un file vuoto sul server associato a quell'ID e invia il cookie al browser dell'utente.
+Se il cookie esiste già, legge i dati salvati sul server per quell'ID e li carica nell'array superglobale $_SESSION, rendendoli disponibili al tuo codice
+
+5) 1. session_regenerate_id(true) (Sicurezza / Login)
+Genera un nuovo ID di sessione mantenendo i dati attuali e (passando true) cancella il vecchio file sul server.
+Quando usarla: Sempre subito dopo che un utente effettua il login. Serve a prevenire gli attacchi Session Fixation
+
+6) Session_destroy() (Chiusura definitiva / Logout)
+Elimina fisicamente i dati della sessione salvati sul server.
+Attenzione: session_destroy() non svuota subito l'array $_SESSION
+
+7) session_status() (Controllo stato)
+Restituisce lo stato attuale della sessione tramite tre costanti:
+PHP_SESSION_DISABLED: le sessioni sono disabilitate sul server.
+PHP_SESSION_NONE: le sessioni sono abilitate, ma nessuna è stata ancora avviata.
+PHP_SESSION_ACTIVE: la sessione è già attiva.
+
+8) PDO: query() vs prepare() + execute()
+- Senza parametri esterni: $stmt = $pdo->query($sql); poi $stmt->fetchAll(...) / fetchObject(...).
+- Con parametri/variabili:
+  1. $stmt = $pdo->prepare($sql);  (restituisce un PDOStatement)
+  2. $stmt->execute([...]);        (execute si chiama su $stmt, NON su $pdo)
+  3. Solo per SELECT: $stmt->fetch(...) / fetchAll(...) / fetchObject(...).
+     Per INSERT/UPDATE/DELETE ci si ferma dopo execute() (al massimo lastInsertId() o rowCount()).
+
+9) Segnaposti PDO: nominali (:nome) vs posizionali (?)
+- In PHP PDO esistono entrambi (ma non si possono mescolare nella stessa query):
+  - Nominali (:nome): comodi per query fisse, indipendenti dall'ordine -> execute([':id' => $id]).
+  - Posizionali (?): come in Java PreparedStatement, utili per liste dinamiche (es. IN (?,?,?)) -> execute([1, 3, 5]).
+
+10) The Null Coalescing Operator (??)
+
+11) ?: — Elvis Operator
+Returns the left operand if it is truthy; otherwise, returns the right operand
+
+12) SINTASSI ALTERNATIVA
+Fa esattamente la stessa cosa delle parentesi graffe { ... }, cambia solo il simbolo:
+
+{ diventa :
+} diventa endif;, endforeach;, endfor;, endwhile;
+Esempi pratici:
+
+1. if / elseif / else / endif:
+
+php
+<?php if (isset($_SESSION["id_utente"])): ?>
+    <a href="logout.php">Logout</a>
+<?php elseif ($qualcosa): ?>
+    <p>Altro caso</p>
+<?php else: ?>
+    <a href="login.php">Login</a>
+<?php endif; ?>
+
+2. for / endfor (e foreach / endforeach):
+
+php
+<?php for ($i = 0; $i < 3; $i++): ?>
+    <p>Elemento numero <?= $i ?></p>
+<?php endfor; ?>
